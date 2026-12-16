@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('projects');
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project }
+	}));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<SiteLayout title={`${project.data.title} | Pedro Couto`} description={project.data.summary}>
+	<main id="main" class="project-page page-width">
+		<a class="back-link" href="/#work">← All projects</a>
+		<header class="project-page-heading">
+			<p class="eyebrow">{project.data.category}</p>
+			<h1>{project.data.title}</h1>
+			<p>{project.data.summary}</p>
+		</header>
+		<figure class:list={['project-page-cover', `project-cover-${project.data.visualStyle}`]}>
+			<img src={project.data.cover} alt={project.data.coverAlt} width="1200" height="800" />
+		</figure>
+		<article class="prose">
+			<Content />
+			<a class="button button-dark" href={project.data.url} target="_blank" rel="noopener noreferrer">
+				Visit {project.data.title} <span aria-hidden="true">↗</span>
+			</a>
+		</article>
+	</main>
+</SiteLayout>

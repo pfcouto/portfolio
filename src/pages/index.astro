@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../components/ProjectCard.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const projects = (await getCollection('projects')).sort(
+	(first, second) => first.data.order - second.data.order
+);
+---
+
+<SiteLayout
+	title="Pedro Couto | Software developer"
+	description="I build useful software for training, team sport, and the routines that connect them."
+>
+	<main id="main">
+		<section class="hero page-width" aria-labelledby="hero-title">
+			<div class="hero-copy">
+				<p class="eyebrow">Pedro Couto / Software developer</p>
+				<h1 id="hero-title">I build useful software.</h1>
+				<p class="hero-description">
+					I build digital tools for training, team sport, and the routines that connect them.
+				</p>
+				<a class="button button-dark" href="mailto:pedrocouto2001@gmail.com">
+					Get in touch <span aria-hidden="true">↗</span>
+				</a>
+			</div>
+			<figure class="hero-visual">
+				<img
+					src="/images/pedro.png"
+					alt="Portrait of Pedro Couto."
+					width="232"
+					height="335"
+				/>
+			</figure>
+		</section>
+
+		<section class="work-section page-width" id="work" aria-labelledby="work-title">
+			<header class="section-heading">
+				<h2 id="work-title">Selected work</h2>
+				<p>Products built around the things people do together.</p>
+			</header>
+			<div class="project-grid">
+				{projects.map((project) => <ProjectCard project={project} />)}
+			</div>
+		</section>
+
+		<section class="about-section page-width" id="about" aria-labelledby="about-title">
+			<h2 id="about-title">Start with the real routine.</h2>
+			<p>
+				Training plans and weekly games are simple ideas with plenty of moving parts. I enjoy
+				making the tools around them clear, useful, and easy to return to.
+			</p>
+		</section>
+
+	</main>
+</SiteLayout>

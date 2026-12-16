@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const site = Astro.site ?? new URL('https://pfcouto.eu.org');
+const canonicalUrl = new URL(Astro.url.pathname, site).href;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="theme-color" content="#f5f5f1" />
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<link rel="canonical" href={canonicalUrl} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+	</head>
+	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<header class="site-header">
+			<div class="page-width header-inner">
+				<a class="wordmark" href="/" aria-label="Pedro Couto, home">PC<span>.</span></a>
+				<nav aria-label="Main navigation">
+					<a href="/#work">Work</a>
+					<a href="/#about">About</a>
+				</nav>
+			</div>
+		</header>
+		<slot />
+		<footer class="site-footer">
+			<div class="page-width footer-inner">
+				<p>Pedro Couto</p>
+				<div class="footer-links">
+					<a href="https://github.com/pfcouto" target="_blank" rel="noopener noreferrer">
+						GitHub <span aria-hidden="true">↗</span>
+					</a>
+					<a
+						href="https://www.linkedin.com/in/pedro-couto-2b7301222/"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						LinkedIn <span aria-hidden="true">↗</span>
+					</a>
+				</div>
+			</div>
+		</footer>
+	</body>
+</html>
