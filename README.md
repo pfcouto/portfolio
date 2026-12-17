@@ -1,10 +1,12 @@
-# Pedro Couto portfolio
+# Portfolio in progress
 
-An Astro portfolio for project writeups, with Markdown content for each project.
+A single-page "work in progress" notice for `pfcouto.eu.org`, built with Astro and ready for static
+deployment on Vercel.
 
-## Development
+## Local development
 
 ```sh
+npm install
 npm run dev
 ```
 
@@ -14,14 +16,3 @@ npm run dev
 npm run build
 npm run preview
 ```
-
-## Adding a project
-
-Create a Markdown file in `src/content/projects/` with the fields defined in
-`src/content.config.ts`. The collection automatically creates a project detail page and adds the
-project to the home page.
-
-## Deployment
-
-The site is configured for `https://pfcouto.eu.org`. Connect this repository to Vercel with the
-Astro framework preset and the project root as the root directory.
