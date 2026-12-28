@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<style>
+		.bg { fill: #161b19; }
+		.fg { fill: #f6f7f5; }
+		.dot { fill: #ea8e76; }
+		@media (prefers-color-scheme: light) {
+			.bg { fill: #9a3f2a; }
+			.fg { fill: #ffffff; }
+			.dot { fill: #f6e7e2; }
+		}
+	</style>
+	<rect class="bg" width="64" height="64" rx="16" />
+	<text
+		class="fg"
+		x="30"
+		y="42"
+		text-anchor="middle"
+		font-family="ui-sans-serif, system-ui, -apple-system, sans-serif"
+		font-size="27"
+		font-weight="700"
+		letter-spacing="-1.5"
+	>PC</text>
+	<circle class="dot" cx="51" cy="40" r="3.5" />
+</svg>

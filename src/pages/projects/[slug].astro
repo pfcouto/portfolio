@@ -26,6 +26,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 	title={`${entry.data.title} - ${profile.shortName}`}
 	description={entry.data.summary}
 	canonicalPath={`/projects/${entry.data.slug}`}
+	ogImage={entry.data.coverLight}
 >
 	<header class="proj-header">
 		<div class="proj-shell proj-header__inner">
