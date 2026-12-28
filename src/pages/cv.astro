@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout
+	title={`CV - ${profile.name}`}
+	description={`Curriculum Vitae for ${profile.name}, ${profile.role}.`}
+	canonicalPath="/cv"
+>
+	<header class="cv-bar no-print">
+		<div class="cv-shell cv-bar__inner">
+			<a href="/" class="cv-back">
+				<Icon name="arrow-left" size={16} />
+				<span>Back to portfolio</span>
+			</a>
+			<div class="cv-bar__actions">
+				<ThemeToggle compact />
+				<button type="button" class="btn-primary" data-print-cv>
+					<Icon name="printer" size={16} />
+					<span>Print / Save PDF</span>
+				</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="cv-shell cv-doc">
+		<header class="cv-head">
+			<div>
+				<h1>{profile.name}</h1>
+				<p class="cv-role">{profile.role}</p>
+			</div>
+			<div class="cv-contacts">
+				<a href={profile.links.email}>{profile.email}</a>
+				<a href={profile.links.linkedin} target="_blank" rel="noreferrer">linkedin.com/in/pedro-f-couto</a>
+				<a href={profile.links.github} target="_blank" rel="noreferrer">github.com/pfcouto</a>
+			</div>
+		</header>
+
+		<section class="cv-section">
+			<h2>Profile</h2>
+			<p>{profile.bio}</p>
+		</section>
+
+		<section class="cv-section">
+			<h2>Experience</h2>
+			<div class="cv-stack">
+				{
+					profile.experience.map((job) => (
+						<article class="cv-item">
+							<div class="cv-item__head">
+								<h3>
+									{job.role}, {job.organization}
+								</h3>
+								<span class="cv-period">{job.period}</span>
+							</div>
+							<ul>
+								{job.points.map((pt) => (
+									<li>{pt}</li>
+								))}
+							</ul>
+							{job.publication && (
+								<p class="cv-pub">
+									<strong>Publication ({job.publication.venue}):</strong>{' '}
+									<a href={job.publication.url} target="_blank" rel="noreferrer">
+										{job.publication.title}
+									</a>
+								</p>
+							)}
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="cv-section">
+			<h2>Education</h2>
+			<div class="cv-stack">
+				{
+					profile.education.map((edu) => (
+						<div class="cv-item__head">
+							<div>
+								<h3>
+									{edu.degree} - {edu.field}
+								</h3>
+								<p class="cv-muted">{edu.institution}</p>
+							</div>
+							<span class="cv-period">{edu.period}</span>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="cv-section">
+			<h2>Technical Skills</h2>
+			<div class="cv-skills">
+				<div class="cv-skill-row">
+					<h3>Languages</h3>
+					<p>{profile.languages.join(', ')}</p>
+				</div>
+				{
+					profile.skills.map((group) => (
+						<div class="cv-skill-row">
+							<h3>{group.label}</h3>
+							<p>{group.items.join(', ')}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	.cv-shell {
+		inline-size: min(100% - 2.5rem, 840px);
+		margin-inline: auto;
+	}
+
+	.cv-bar {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 20;
+		block-size: 64px;
+		display: flex;
+		align-items: center;
+		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		backdrop-filter: blur(12px);
+		border-block-end: 1px solid var(--border);
+	}
+
+	.cv-bar__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.cv-back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.9rem;
+		font-weight: 540;
+		color: var(--ink-secondary);
+	}
+
+	.cv-back:hover {
+		color: var(--ink);
+	}
+
+	.cv-bar__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
+	.cv-doc {
+		padding-block: 2.5rem 5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 2.25rem;
+	}
+
+	.cv-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 1rem 2rem;
+		padding-block-end: 1.5rem;
+		border-block-end: 1px solid var(--border);
+	}
+
+	.cv-head h1 {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 2.7rem);
+		font-weight: 680;
+		letter-spacing: -0.04em;
+		line-height: 1.05;
+	}
+
+	.cv-role {
+		margin: 0.35rem 0 0;
+		color: var(--accent);
+		font-weight: 560;
+	}
+
+	.cv-contacts {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		color: var(--ink-secondary);
+		text-align: right;
+	}
+
+	.cv-contacts a:hover {
+		color: var(--accent);
+	}
+
+	.cv-section {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.cv-section h2 {
+		margin: 0;
+		font-size: 1.1rem;
+		font-weight: 640;
+		letter-spacing: -0.02em;
+		padding-block-end: 0.45rem;
+		border-block-end: 1px solid var(--border);
+	}
+
+	.cv-section p {
+		margin: 0;
+		color: var(--ink-secondary);
+		font-size: 0.96rem;
+	}
+
+	.cv-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 1.4rem;
+	}
+
+	.cv-item__head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+	}
+
+	.cv-item__head h3 {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 620;
+	}
+
+	.cv-period {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--ink-muted);
+	}
+
+	.cv-muted {
+		margin: 0.15rem 0 0;
+		font-size: 0.86rem;
+		color: var(--ink-muted);
+	}
+
+	.cv-item ul {
+		margin: 0.6rem 0 0;
+		padding-inline-start: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.38rem;
+		color: var(--ink-secondary);
+		font-size: 0.93rem;
+	}
+
+	.cv-pub {
+		margin-block-start: 0.65rem !important;
+		font-size: 0.88rem !important;
+	}
+
+	.cv-skills {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.cv-skill-row {
+		display: grid;
+		grid-template-columns: 180px minmax(0, 1fr);
+		gap: 0.35rem 1.25rem;
+	}
+
+	.cv-skill-row h3 {
+		margin: 0;
+		font-size: 0.92rem;
+		font-weight: 600;
+	}
+
+	@media (max-width: 640px) {
+		.cv-shell {
+			inline-size: calc(100% - 1.5rem);
+		}
+
+		.cv-contacts {
+			text-align: left;
+		}
+
+		.cv-skill-row {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	document.querySelector('[data-print-cv]')?.addEventListener('click', () => {
+		window.print();
+	});
+</script>

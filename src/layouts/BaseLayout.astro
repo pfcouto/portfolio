@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath?: string;
+}
+
+const { title, description, canonicalPath = '/' } = Astro.props;
+const canonicalUrl = new URL(canonicalPath, 'https://pfcouto.eu.org').toString();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			try {
+				var s = localStorage.getItem('color-scheme');
+				if (s === 'light' || s === 'dark') {
+					document.querySelector('meta[name="color-scheme"]').content = s;
+				}
+			} catch (e) {}
+		</script>
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<link rel="canonical" href={canonicalUrl} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

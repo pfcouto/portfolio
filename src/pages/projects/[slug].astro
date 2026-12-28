@@ -1,0 +1,689 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import ThemePicture from '../../components/ThemePicture.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+	const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+	return projects.map((entry, idx) => ({
+		params: { slug: entry.data.slug },
+		props: {
+			entry,
+			otherProjects: projects.filter((_, i) => i !== idx),
+		},
+	}));
+}
+
+const { entry, otherProjects } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout
+	title={`${entry.data.title} - ${profile.shortName}`}
+	description={entry.data.summary}
+	canonicalPath={`/projects/${entry.data.slug}`}
+>
+	<header class="proj-header">
+		<div class="proj-shell proj-header__inner">
+			<div class="proj-crumbs">
+				<a href="/" class="proj-back">
+					<Icon name="arrow-left" size={16} />
+					<span>Home</span>
+				</a>
+				<span class="proj-sep" aria-hidden="true">/</span>
+				<span class="proj-crumb-current">{entry.data.title}</span>
+			</div>
+
+			<div class="proj-header__actions">
+				<a
+					href={profile.links.linkedin}
+					target="_blank"
+					rel="noreferrer"
+					class="proj-social-btn"
+					aria-label="LinkedIn"
+					title="LinkedIn"
+				>
+					<Icon name="linkedin-logo" size={16} />
+					<span class="proj-social-btn__label">LinkedIn</span>
+				</a>
+				<a href={entry.data.url} target="_blank" rel="noreferrer" class="btn-secondary proj-live-btn">
+					<span>{entry.data.urlLabel}</span>
+					<Icon name="arrow-up-right" size={15} />
+				</a>
+				<ThemeToggle compact />
+			</div>
+		</div>
+	</header>
+
+	<div class="proj-shell proj-grid">
+		<article class="proj-article">
+			<header class="proj-hero reveal">
+				<p class="proj-meta">
+					<span>{entry.data.category}</span>
+					<span>{entry.data.year}</span>
+					<span>{entry.data.role}</span>
+				</p>
+				<h1 class="proj-title">{entry.data.title}</h1>
+				<p class="proj-summary">{entry.data.summary}</p>
+
+				<div class="proj-hero__actions">
+					<a href={entry.data.url} target="_blank" rel="noreferrer" class="btn-primary">
+						<span>Visit {entry.data.urlLabel}</span>
+						<Icon name="arrow-up-right" size={16} />
+					</a>
+					<button type="button" class="btn-secondary" data-copy-url>
+						<Icon name="link" size={16} />
+						<span data-copy-label>Copy link</span>
+					</button>
+				</div>
+
+				<figure class="proj-cover">
+					{
+						entry.data.slug === 'sunday-league' ? (
+							<div class="proj-cover__phones">
+								<img
+									src={entry.data.coverLight}
+									alt={entry.data.coverAlt}
+									fetchpriority="high"
+									decoding="async"
+								/>
+								{entry.data.secondaryLight && (
+									<img
+										src={entry.data.secondaryLight}
+										alt={entry.data.secondaryAlt ?? entry.data.title}
+										decoding="async"
+									/>
+								)}
+								{entry.data.gallery[2] && (
+									<img
+										src={entry.data.gallery[2].light}
+										alt={entry.data.gallery[2].alt}
+										decoding="async"
+									/>
+								)}
+							</div>
+						) : (
+							<div class="proj-cover__wide">
+								<ThemePicture
+									lightSrc={entry.data.coverLight}
+									darkSrc={entry.data.coverDark}
+									alt={entry.data.coverAlt}
+									priority
+									class="proj-cover__img"
+								/>
+							</div>
+						)
+					}
+					<figcaption>{entry.data.coverAlt}</figcaption>
+				</figure>
+			</header>
+
+			<!-- Key Highlights -->
+			{
+				entry.data.highlights.length > 0 && (
+					<section class="proj-highlights surface-card" aria-labelledby="highlights-heading">
+						<h2 id="highlights-heading">Highlights</h2>
+						<ul>
+							{entry.data.highlights.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+					</section>
+				)
+			}
+
+			<!-- Rendered Markdown Body -->
+			<div class="proj-prose">
+				<Content />
+			</div>
+
+			<!-- Gallery -->
+			{
+				entry.data.gallery.length > 0 && (
+					<section class="proj-gallery" id="gallery" aria-labelledby="gallery-heading">
+						<h2 id="gallery-heading">Screens & Visuals</h2>
+						<div class="proj-gallery__grid">
+							{entry.data.gallery.map((item) => (
+								<figure
+									class:list={[
+										'proj-shot surface-card',
+										`proj-shot--${item.aspect}`,
+									]}
+								>
+									<div class="proj-shot__frame">
+										<ThemePicture
+											lightSrc={item.light}
+											darkSrc={item.dark}
+											alt={item.alt}
+											position={item.aspect === 'portrait' ? 'top' : 'center'}
+											class="proj-shot__img"
+										/>
+									</div>
+									<figcaption>{item.caption}</figcaption>
+								</figure>
+							))}
+						</div>
+					</section>
+				)
+			}
+
+			<!-- Other Projects -->
+			{
+				otherProjects.length > 0 && (
+					<section class="proj-more" aria-labelledby="more-projects-heading">
+						<h2 id="more-projects-heading">More Projects</h2>
+						<div class="proj-more__grid">
+							{otherProjects.map((other) => (
+								<a href={`/projects/${other.data.slug}`} class="proj-more__card surface-card interactive-card">
+									<div>
+										<p class="proj-more__cat">{other.data.category}</p>
+										<h3>{other.data.title}</h3>
+										<p class="proj-more__tag">{other.data.tagline}</p>
+									</div>
+									<Icon name="arrow-right" size={18} />
+								</a>
+							))}
+						</div>
+					</section>
+				)
+			}
+		</article>
+
+		<!-- Sticky Right Contents & Stack Sidebar -->
+		<aside class="proj-rail" aria-label="Article table of contents and stack">
+			{
+				tocHeadings.length > 0 && (
+					<div class="proj-rail__block">
+						<h2>Contents</h2>
+						<nav aria-label="Table of contents">
+							<ul class="proj-toc">
+								{tocHeadings.map((h) => (
+									<li class:list={{ 'proj-toc--sub': h.depth === 3 }}>
+										<a href={`#${h.slug}`}>{h.text}</a>
+									</li>
+								))}
+								{entry.data.gallery.length > 0 && (
+									<li>
+										<a href="#gallery">Screens & Visuals</a>
+									</li>
+								)}
+							</ul>
+						</nav>
+					</div>
+				)
+			}
+
+			<div class="proj-rail__block">
+				<h2>Stack</h2>
+				<div class="proj-stack">
+					{entry.data.stack.map((tech) => <span class="chip">{tech}</span>)}
+				</div>
+			</div>
+
+			<div class="proj-rail__block">
+				<h2>Topics</h2>
+				<div class="proj-stack">
+					{entry.data.tags.map((tag) => <span class="chip chip-accent">#{tag}</span>)}
+				</div>
+			</div>
+		</aside>
+	</div>
+</BaseLayout>
+
+<style>
+	.proj-shell {
+		inline-size: min(100% - 2.5rem, 1180px);
+		margin-inline: auto;
+	}
+
+	.proj-header {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 25;
+		block-size: 64px;
+		display: flex;
+		align-items: center;
+		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		backdrop-filter: blur(12px);
+		border-block-end: 1px solid var(--border);
+	}
+
+	.proj-header__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.proj-crumbs {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.9rem;
+	}
+
+	.proj-back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--ink-secondary);
+		font-weight: 540;
+	}
+
+	.proj-back:hover {
+		color: var(--ink);
+	}
+
+	.proj-sep {
+		color: var(--ink-muted);
+	}
+
+	.proj-crumb-current {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.proj-header__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.proj-social-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.36rem;
+		padding: 0.42rem 0.68rem;
+		border-radius: var(--radius-control);
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--ink-secondary);
+		font-size: 0.83rem;
+		font-weight: 520;
+		white-space: nowrap;
+		transition:
+			background-color 140ms var(--ease-out),
+			border-color 140ms var(--ease-out),
+			color 140ms var(--ease-out);
+	}
+
+	.proj-social-btn:hover {
+		background: var(--surface-subtle);
+		border-color: var(--border-strong);
+		color: var(--ink);
+	}
+
+	.proj-live-btn {
+		padding: 0.42rem 0.78rem;
+		font-size: 0.84rem;
+		font-family: var(--font-mono);
+	}
+
+	.proj-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 248px;
+		gap: 3rem;
+		padding-block: 2.5rem 5rem;
+		align-items: start;
+	}
+
+	.proj-article {
+		min-inline-size: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2.5rem;
+	}
+
+	.proj-meta {
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--accent);
+	}
+
+	.proj-title {
+		margin: 0.55rem 0 0;
+		font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+		font-weight: 680;
+		letter-spacing: -0.045em;
+		line-height: 1.05;
+	}
+
+	.proj-summary {
+		margin: 0.9rem 0 0;
+		font-size: 1.08rem;
+		color: var(--ink-secondary);
+		max-inline-size: 62ch;
+	}
+
+	.proj-hero__actions {
+		margin-block-start: 1.35rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+	}
+
+	.proj-cover {
+		margin: 1.85rem 0 0;
+		border-radius: var(--radius-card);
+		border: 1px solid var(--border);
+		overflow: clip;
+		background: var(--surface);
+	}
+
+	.proj-cover__wide {
+		background: #141819;
+		aspect-ratio: 16 / 9;
+	}
+
+	.proj-cover__img {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	.proj-cover__phones {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.9rem;
+		padding: 1.25rem 1.25rem 0;
+		background: #18212b;
+		aspect-ratio: 16 / 9;
+		overflow: clip;
+	}
+
+	.proj-cover__phones img {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		object-position: top;
+		border-radius: 12px 12px 0 0;
+	}
+
+	.proj-cover figcaption {
+		padding: 0.75rem 1rem;
+		font-size: 0.84rem;
+		color: var(--ink-muted);
+		border-block-start: 1px solid var(--border);
+	}
+
+	/* Highlights */
+	.proj-highlights {
+		padding: 1.45rem 1.6rem;
+	}
+
+	.proj-highlights h2 {
+		margin: 0 0 0.75rem;
+		font-size: 1.05rem;
+		font-weight: 630;
+	}
+
+	.proj-highlights ul {
+		margin: 0;
+		padding-inline-start: 1.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		color: var(--ink-secondary);
+		font-size: 0.95rem;
+	}
+
+	/* Markdown Prose */
+	.proj-prose {
+		max-inline-size: 68ch;
+		font-size: 1rem;
+		color: var(--ink-secondary);
+		line-height: 1.72;
+	}
+
+	.proj-prose :global(h2) {
+		margin: 2.2rem 0 0.75rem;
+		font-size: 1.4rem;
+		font-weight: 650;
+		letter-spacing: -0.03em;
+		color: var(--ink);
+		scroll-margin-top: 84px;
+	}
+
+	.proj-prose :global(h2:first-child) {
+		margin-block-start: 0;
+	}
+
+	.proj-prose :global(p) {
+		margin: 0 0 1rem;
+	}
+
+	.proj-prose :global(strong) {
+		color: var(--ink);
+		font-weight: 610;
+	}
+
+	.proj-prose :global(ul) {
+		margin: 0 0 1.1rem;
+		padding-inline-start: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.48rem;
+	}
+
+	.proj-prose :global(code) {
+		font-family: var(--font-mono);
+		font-size: 0.88em;
+		padding: 0.14rem 0.4rem;
+		border-radius: 6px;
+		background: var(--surface-subtle);
+		border: 1px solid var(--border);
+		color: var(--ink);
+	}
+
+	/* Gallery */
+	.proj-gallery h2,
+	.proj-more h2 {
+		margin: 0 0 1.15rem;
+		font-size: 1.35rem;
+		font-weight: 650;
+		letter-spacing: -0.03em;
+		scroll-margin-top: 84px;
+	}
+
+	.proj-gallery__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.proj-shot {
+		margin: 0;
+		overflow: clip;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.proj-shot--wide {
+		grid-column: span 2;
+	}
+
+	.proj-shot__frame {
+		position: relative;
+		inline-size: 100%;
+		background: var(--surface-subtle);
+		overflow: clip;
+	}
+
+	.proj-shot__frame :global(.theme-pic) {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+
+	.proj-shot--wide .proj-shot__frame {
+		aspect-ratio: 16 / 10;
+	}
+
+	.proj-shot--square .proj-shot__frame {
+		aspect-ratio: 4 / 3;
+	}
+
+	.proj-shot--portrait .proj-shot__frame {
+		aspect-ratio: 4 / 5;
+	}
+
+	.proj-shot figcaption {
+		padding: 0.75rem 1rem;
+		font-size: 0.84rem;
+		color: var(--ink-muted);
+		border-block-start: 1px solid var(--border);
+	}
+
+	/* More projects */
+	.proj-more__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 1rem;
+	}
+
+	.proj-more__card {
+		padding: 1.25rem 1.35rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.proj-more__cat {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		color: var(--accent);
+	}
+
+	.proj-more__card h3 {
+		margin: 0.2rem 0 0;
+		font-size: 1.08rem;
+		font-weight: 630;
+	}
+
+	.proj-more__tag {
+		margin: 0.25rem 0 0;
+		font-size: 0.86rem;
+		color: var(--ink-secondary);
+	}
+
+	/* Right Rail */
+	.proj-rail {
+		position: sticky;
+		inset-block-start: 88px;
+		display: flex;
+		flex-direction: column;
+		gap: 1.75rem;
+		padding-inline-start: 1.5rem;
+		border-inline-start: 1px solid var(--border);
+	}
+
+	.proj-rail__block h2 {
+		margin: 0 0 0.7rem;
+		font-size: 0.82rem;
+		font-weight: 620;
+		color: var(--ink);
+	}
+
+	.proj-toc {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		font-size: 0.86rem;
+	}
+
+	.proj-toc--sub {
+		padding-inline-start: 0.8rem;
+	}
+
+	.proj-toc a {
+		color: var(--ink-secondary);
+	}
+
+	.proj-toc a:hover {
+		color: var(--accent);
+	}
+
+	.proj-stack {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	@media (max-width: 960px) {
+		.proj-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.proj-rail {
+			position: static;
+			padding-inline-start: 0;
+			border-inline-start: 0;
+			border-block-start: 1px solid var(--border);
+			padding-block-start: 1.75rem;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.proj-shell {
+			inline-size: calc(100% - 1.5rem);
+		}
+
+		.proj-live-btn,
+		.proj-social-btn__label {
+			display: none;
+		}
+
+		.proj-social-btn {
+			padding: 0.46rem;
+		}
+
+		.proj-cover__phones {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.proj-cover__phones img:nth-child(3) {
+			display: none;
+		}
+
+		.proj-gallery__grid {
+			grid-template-columns: 1fr;
+		}
+
+		.proj-shot--wide {
+			grid-column: span 1;
+		}
+	}
+</style>
+
+<script>
+	const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-url]');
+	const copyLabel = document.querySelector<HTMLElement>('[data-copy-label]');
+	copyBtn?.addEventListener('click', async () => {
+		try {
+			const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+			await navigator.clipboard.writeText(cleanUrl);
+			if (copyLabel) {
+				copyLabel.textContent = 'Copied';
+				window.setTimeout(() => {
+					copyLabel.textContent = 'Copy link';
+				}, 1800);
+			}
+		} catch {
+			// Clipboard API unavailable
+		}
+	});
+</script>

@@ -1,0 +1,68 @@
+---
+interface Props {
+	lightSrc: string;
+	darkSrc: string;
+	alt: string;
+	priority?: boolean;
+	fit?: 'cover' | 'contain';
+	position?: string;
+	class?: string;
+}
+
+const {
+	lightSrc,
+	darkSrc,
+	alt,
+	priority = false,
+	fit = 'cover',
+	position = 'center',
+	class: className = '',
+} = Astro.props;
+const hasDual = lightSrc !== darkSrc;
+const imgStyle = `object-fit: ${fit}; object-position: ${position};`;
+---
+
+{
+	hasDual ? (
+		<>
+			<img
+				src={lightSrc}
+				alt={alt}
+				class:list={['theme-pic', className]}
+				style={imgStyle}
+				data-theme-only="light"
+				loading={priority ? undefined : 'lazy'}
+				decoding="async"
+				fetchpriority={priority ? 'high' : undefined}
+			/>
+			<img
+				src={darkSrc}
+				alt={alt}
+				class:list={['theme-pic', className]}
+				style={imgStyle}
+				data-theme-only="dark"
+				loading={priority ? undefined : 'lazy'}
+				decoding="async"
+				fetchpriority={priority ? 'high' : undefined}
+			/>
+		</>
+	) : (
+		<img
+			src={lightSrc}
+			alt={alt}
+			class:list={['theme-pic', className]}
+			style={imgStyle}
+			loading={priority ? undefined : 'lazy'}
+			decoding="async"
+			fetchpriority={priority ? 'high' : undefined}
+		/>
+	)
+}
+
+<style>
+	.theme-pic {
+		inline-size: 100%;
+		block-size: 100%;
+		display: block;
+	}
+</style>

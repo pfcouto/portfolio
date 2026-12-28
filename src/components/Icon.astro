@@ -1,0 +1,35 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+interface Props {
+	name: string;
+	size?: number;
+	class?: string;
+	label?: string;
+}
+
+const { name, size = 18, class: className = '', label } = Astro.props;
+
+const iconPath = resolve(
+	process.cwd(),
+	'node_modules/@phosphor-icons/core/assets/regular',
+	`${name}.svg`,
+);
+
+const rawSvg = readFileSync(iconPath, 'utf-8');
+const innerSvg = rawSvg.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>\s*$/i, '');
+---
+
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 256 256"
+	width={size}
+	height={size}
+	fill="currentColor"
+	class={className}
+	aria-hidden={label ? undefined : 'true'}
+	aria-label={label}
+	role={label ? 'img' : undefined}
+	set:html={innerSvg}
+/>

@@ -1,0 +1,383 @@
+/* Global design tokens, dark/light scheme mapping, and shared base primitives.
+   Follows Modern Web Guidance (color-scheme, light-dark(), view-transitions, logical layout)
+   and locked visual system: Geist + Geist Mono, neutral stone/slate surfaces, single brick-terracotta accent. */
+
+:root {
+	color-scheme: light dark;
+
+	/* Raw color tokens */
+	--bg-light: #f6f7f5;
+	--bg-dark: #131617;
+	--surface-light: #ffffff;
+	--surface-dark: #1b1f21;
+	--surface-subtle-light: #ecefe9;
+	--surface-subtle-dark: #23282b;
+	--surface-hover-light: #e4e8e1;
+	--surface-hover-dark: #2a3034;
+
+	--ink-light: #161b19;
+	--ink-dark: #eff2ee;
+	--ink-secondary-light: #47524e;
+	--ink-secondary-dark: #aeb8b3;
+	--ink-muted-light: #606c67;
+	--ink-muted-dark: #8c9892;
+
+	--border-light: #d8ddd7;
+	--border-dark: #2c3336;
+	--border-strong-light: #bcc4bc;
+	--border-strong-dark: #3f484c;
+
+	--accent-light: #9a3f2a;
+	--accent-dark: #ea8e76;
+	--accent-hover-light: #7f311f;
+	--accent-hover-dark: #f2a48f;
+	--accent-ink-light: #ffffff;
+	--accent-ink-dark: #1a110e;
+	--accent-soft-light: #f6e7e2;
+	--accent-soft-dark: #34211c;
+
+	--shadow-light: 0 1px 2px rgb(22 27 25 / 0.04), 0 8px 24px rgb(22 27 25 / 0.05);
+	--shadow-dark: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px rgb(0 0 0 / 0.35);
+
+	/* Semantic defaults (fallback before light-dark() @supports) */
+	--bg: var(--bg-light);
+	--surface: var(--surface-light);
+	--surface-subtle: var(--surface-subtle-light);
+	--surface-hover: var(--surface-hover-light);
+	--ink: var(--ink-light);
+	--ink-secondary: var(--ink-secondary-light);
+	--ink-muted: var(--ink-muted-light);
+	--border: var(--border-light);
+	--border-strong: var(--border-strong-light);
+	--accent: var(--accent-light);
+	--accent-hover: var(--accent-hover-light);
+	--accent-ink: var(--accent-ink-light);
+	--accent-soft: var(--accent-soft-light);
+	--shadow-card: var(--shadow-light);
+
+	/* Shape consistency lock */
+	--radius-card: 16px;
+	--radius-control: 10px;
+	--radius-pill: 999px;
+
+	/* Typography */
+	--font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+	--font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* Motion */
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+	scrollbar-gutter: stable;
+	accent-color: var(--accent);
+	scrollbar-color: var(--border-strong) transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: var(--bg-dark);
+		--surface: var(--surface-dark);
+		--surface-subtle: var(--surface-subtle-dark);
+		--surface-hover: var(--surface-hover-dark);
+		--ink: var(--ink-dark);
+		--ink-secondary: var(--ink-secondary-dark);
+		--ink-muted: var(--ink-muted-dark);
+		--border: var(--border-dark);
+		--border-strong: var(--border-strong-dark);
+		--accent: var(--accent-dark);
+		--accent-hover: var(--accent-hover-dark);
+		--accent-ink: var(--accent-ink-dark);
+		--accent-soft: var(--accent-soft-dark);
+		--shadow-card: var(--shadow-dark);
+	}
+}
+
+@supports (color: light-dark(white, black)) {
+	:root {
+		--bg: light-dark(var(--bg-light), var(--bg-dark));
+		--surface: light-dark(var(--surface-light), var(--surface-dark));
+		--surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+		--surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+		--ink: light-dark(var(--ink-light), var(--ink-dark));
+		--ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+		--ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+		--border: light-dark(var(--border-light), var(--border-dark));
+		--border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+		--accent: light-dark(var(--accent-light), var(--accent-dark));
+		--accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+		--accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+		--accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+		--shadow-card: light-dark(var(--shadow-light), var(--shadow-dark));
+	}
+}
+
+/* Reflect manual <meta name="color-scheme"> override back into CSS color-scheme */
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+	color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+	color-scheme: light;
+}
+
+/* Cross-document view transitions (progressive enhancement, gated on reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+/* Theme-switched media elements (light vs dark screenshots, toggle icons) */
+[data-theme-only='dark'] {
+	display: none;
+}
+
+[data-theme-only='light'] {
+	display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> head > meta[name='color-scheme'][content='light'])) [data-theme-only='light'] {
+		display: none;
+	}
+	:root:not(:has(> head > meta[name='color-scheme'][content='light'])) [data-theme-only='dark'] {
+		display: block;
+	}
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) [data-theme-only='light'] {
+	display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) [data-theme-only='dark'] {
+	display: block;
+}
+
+/* Inline variants for toggle icons */
+[data-theme-inline='dark'] {
+	display: none;
+}
+
+[data-theme-inline='light'] {
+	display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> head > meta[name='color-scheme'][content='light'])) [data-theme-inline='light'] {
+		display: none;
+	}
+	:root:not(:has(> head > meta[name='color-scheme'][content='light'])) [data-theme-inline='dark'] {
+		display: inline-flex;
+	}
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) [data-theme-inline='light'] {
+	display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) [data-theme-inline='dark'] {
+	display: inline-flex;
+}
+
+/* Base reset */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-family: var(--font-sans);
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	background: var(--bg);
+	color: var(--ink);
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+body {
+	margin: 0;
+	min-inline-size: 320px;
+	min-block-size: 100dvh;
+	background: var(--bg);
+	color: var(--ink);
+	line-height: 1.6;
+}
+
+img,
+picture,
+svg,
+video {
+	display: block;
+	max-inline-size: 100%;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button,
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+.sr-only {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Shared button primitives (WCAG AA contrast, single-line guarantee) */
+.btn-primary,
+.btn-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	padding: 0.625rem 1.05rem;
+	border-radius: var(--radius-control);
+	font-size: 0.9rem;
+	font-weight: 560;
+	line-height: 1.2;
+	white-space: nowrap;
+	border: 1px solid transparent;
+	cursor: pointer;
+	transition:
+		background-color 160ms var(--ease-out),
+		border-color 160ms var(--ease-out),
+		transform 120ms var(--ease-out);
+}
+
+.btn-primary {
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+	background: var(--accent-hover);
+}
+
+.btn-secondary {
+	background: var(--surface);
+	color: var(--ink);
+	border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+	background: var(--surface-subtle);
+	border-color: var(--ink-muted);
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+	transform: scale(0.98);
+}
+
+/* Shared tag chip */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.25rem 0.62rem;
+	border-radius: var(--radius-pill);
+	background: var(--surface-subtle);
+	border: 1px solid var(--border);
+	color: var(--ink-secondary);
+	font-size: 0.78rem;
+	font-family: var(--font-mono);
+	line-height: 1.25;
+	white-space: nowrap;
+}
+
+.chip-accent {
+	background: var(--accent-soft);
+	border-color: transparent;
+	color: var(--accent);
+	font-weight: 520;
+}
+
+/* Tactile card surface */
+.surface-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-card);
+	box-shadow: var(--shadow-card);
+}
+
+.interactive-card {
+	transition:
+		border-color 180ms var(--ease-out),
+		transform 220ms var(--ease-out),
+		box-shadow 220ms var(--ease-out);
+}
+
+.interactive-card:hover {
+	border-color: var(--border-strong);
+	transform: translateY(-2px);
+}
+
+/* Subtle entry animation for non-reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes fade-rise {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.reveal {
+		animation: fade-rise 420ms var(--ease-out) both;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.interactive-card:hover,
+	.btn-primary:active,
+	.btn-secondary:active {
+		transform: none;
+	}
+}
+
+/* Print styling for /cv */
+@media print {
+	:root {
+		color-scheme: light;
+		--bg: #ffffff;
+		--surface: #ffffff;
+		--surface-subtle: #f4f4f2;
+		--ink: #111111;
+		--ink-secondary: #333333;
+		--ink-muted: #555555;
+		--border: #dddddd;
+		--accent: #9a3f2a;
+	}
+
+	.no-print {
+		display: none !important;
+	}
+}

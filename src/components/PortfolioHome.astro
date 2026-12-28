@@ -1,0 +1,1163 @@
+---
+/**
+ * Portfolio Home: Sidebar Journal + Bento Home layout.
+ * Selected from the 3-variant UI prototype archived on branch `prototype/layout-variants`.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { profile } from '../data/profile';
+import Icon from './Icon.astro';
+import PhotoSlotCard from './PhotoSlotCard.astro';
+import ThemePicture from './ThemePicture.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+	projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags)));
+const treinamos = projects.find((p) => p.data.slug === 'treinamos') ?? projects[0];
+const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? projects[1];
+---
+
+<div class="va-shell">
+	<!-- Left fixed sidebar (collapses to top bar on narrow viewports) -->
+	<aside class="va-sidebar" aria-label="Site navigation">
+		<div class="va-sidebar__top">
+			<div class="va-identity">
+				<img
+					src={profile.photoSlots[0].src}
+					alt={profile.photoSlots[0].alt}
+					class="va-avatar-img"
+					width="40"
+					height="40"
+				/>
+				<div>
+					<p class="va-identity__name">{profile.shortName}</p>
+					<p class="va-identity__role">{profile.role}</p>
+				</div>
+			</div>
+
+			<nav class="va-nav" aria-label="Primary">
+				<a href="#va-home" class="va-nav__link va-nav__link--active">
+					<Icon name="house" size={16} />
+					<span>Home</span>
+				</a>
+				<a href="#va-projects" class="va-nav__link">
+					<Icon name="folder-open" size={16} />
+					<span>Projects</span>
+				</a>
+				<a href="#va-experience" class="va-nav__link">
+					<Icon name="book-open" size={16} />
+					<span>Experience</span>
+				</a>
+				<a href={profile.links.cv} class="va-nav__link">
+					<Icon name="file-text" size={16} />
+					<span>Read CV</span>
+				</a>
+			</nav>
+
+			<div class="va-sidebar__mobile-toggle">
+				<ThemeToggle compact />
+			</div>
+		</div>
+
+		<div class="va-sidebar__bottom">
+			<ThemeToggle compact />
+			<div class="va-socials" aria-label="External profiles">
+				<a href={profile.links.github} target="_blank" rel="noreferrer" aria-label="GitHub" class="va-icon-link">
+					<Icon name="github-logo" size={17} />
+				</a>
+				<a href={profile.links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" class="va-icon-link">
+					<Icon name="linkedin-logo" size={17} />
+				</a>
+				<a href={profile.links.email} aria-label="Email Pedro" class="va-icon-link">
+					<Icon name="envelope-simple" size={17} />
+				</a>
+			</div>
+		</div>
+	</aside>
+
+	<!-- Central scrollable column -->
+	<div class="va-center">
+		<main class="va-main">
+			<!-- Presentation + Bento directly inside the journal canvas -->
+			<section id="va-home" class="va-bento-section reveal" aria-labelledby="va-heading">
+				<div class="va-bento">
+					<!-- Cell 1: Bio & Primary CTAs -->
+					<div class="va-tile va-tile--intro surface-card">
+						<h1 id="va-heading" class="va-title">Hi, I'm {profile.shortName}.</h1>
+						<p class="va-lead">{profile.shortBio}</p>
+						<div class="va-intro-actions">
+							<a href={profile.links.cv} class="btn-primary">
+								<Icon name="file-text" size={16} />
+								<span>Read CV</span>
+							</a>
+							<a href={profile.links.email} class="btn-secondary">
+								<Icon name="envelope-simple" size={16} />
+								<span>Email me</span>
+							</a>
+						</div>
+					</div>
+
+					<!-- Cell 2: Personal Portrait Photo -->
+					<div class="va-tile va-tile--photo-1">
+						<PhotoSlotCard
+							src={profile.photoSlots[0].src}
+							alt={profile.photoSlots[0].alt}
+							label={profile.photoSlots[0].label}
+							hint={profile.photoSlots[0].hint}
+							position={profile.photoSlots[0].position}
+							priority
+							ratio="4 / 5"
+						/>
+					</div>
+
+					<!-- Cell 3: Treinamos Visual Feature -->
+					{
+						treinamos && (
+							<a
+								href={`/projects/${treinamos.data.slug}`}
+								class="va-tile va-tile--featured surface-card interactive-card"
+							>
+								<div class="va-tile__media va-tile__media--dark-canvas">
+									<ThemePicture
+										lightSrc={treinamos.data.coverLight}
+										darkSrc={treinamos.data.coverDark}
+										alt={treinamos.data.coverAlt}
+										priority
+										class="va-media-img"
+									/>
+								</div>
+								<div class="va-tile__caption">
+									<div>
+										<h2 class="va-tile__heading">{treinamos.data.title}</h2>
+										<p class="va-tile__sub">{treinamos.data.tagline}</p>
+									</div>
+									<span class="va-arrow" aria-hidden="true">
+										<Icon name="arrow-up-right" size={17} />
+									</span>
+								</div>
+							</a>
+						)
+					}
+
+					<!-- Cell 4: Robotics Lab Photo -->
+					<div class="va-tile va-tile--photo-2">
+						<PhotoSlotCard
+							src={profile.photoSlots[1].src}
+							alt={profile.photoSlots[1].alt}
+							label={profile.photoSlots[1].label}
+							hint={profile.photoSlots[1].hint}
+							position={profile.photoSlots[1].position}
+							ratio="4 / 3"
+						/>
+					</div>
+
+					<!-- Cell 5: Current Role Highlight (Tinted surface for visual diversity) -->
+					<div class="va-tile va-tile--role">
+						<p class="va-tile__kicker">Current role</p>
+						<h2 class="va-tile__heading">AI Engineer at Syone</h2>
+						<p class="va-tile__body">
+							Running containerized vLLM on on-prem RHEL servers, RAG pipelines with LangGraph and PydanticAI, plus BERT and Whisper models.
+						</p>
+						<div class="va-chip-row">
+							<span class="chip">vLLM</span>
+							<span class="chip">LangGraph</span>
+							<span class="chip">RHEL</span>
+						</div>
+					</div>
+
+					<!-- Cell 6: Sunday League Visual Feature -->
+					{
+						sundayLeague && (
+							<a
+								href={`/projects/${sundayLeague.data.slug}`}
+								class="va-tile va-tile--sl surface-card interactive-card"
+							>
+								<div class="va-sl-screens">
+									<img
+										src={sundayLeague.data.coverLight}
+										alt={sundayLeague.data.coverAlt}
+										loading="lazy"
+										decoding="async"
+									/>
+									{sundayLeague.data.secondaryLight && (
+										<img
+											src={sundayLeague.data.secondaryLight}
+											alt={sundayLeague.data.secondaryAlt ?? sundayLeague.data.title}
+											loading="lazy"
+											decoding="async"
+										/>
+									)}
+								</div>
+								<div class="va-tile__caption">
+									<div>
+										<h2 class="va-tile__heading">{sundayLeague.data.title}</h2>
+										<p class="va-tile__sub">{sundayLeague.data.tagline}</p>
+									</div>
+									<span class="va-arrow" aria-hidden="true">
+										<Icon name="arrow-up-right" size={17} />
+									</span>
+								</div>
+							</a>
+						)
+					}
+				</div>
+			</section>
+
+			<!-- Projects & Markdown Write-ups Feed -->
+			<section id="va-projects" class="va-section" aria-labelledby="va-projects-heading">
+				<div class="va-section-head">
+					<h2 id="va-projects-heading" class="va-section-title">Projects & Write-ups</h2>
+					<div class="va-projects-controls">
+						<div class="va-active-filter" data-va-filter-status hidden>
+							<span>Filtered by <strong data-va-filter-label></strong></span>
+							<button type="button" class="va-clear-btn" data-va-clear>Clear</button>
+						</div>
+						<label class="va-search">
+							<span class="sr-only">Filter projects</span>
+							<input
+								type="search"
+								placeholder="Filter projects or stack..."
+								data-va-search
+								autocomplete="off"
+							/>
+						</label>
+					</div>
+				</div>
+
+				<div class="va-feed" data-va-feed>
+					{
+						projects.map((entry) => (
+							<article
+								class="va-post-card surface-card interactive-card"
+								data-va-item
+								data-tags={entry.data.tags.join(',')}
+								data-search={`${entry.data.title} ${entry.data.tagline} ${entry.data.summary} ${entry.data.stack.join(' ')} ${entry.data.tags.join(' ')}`.toLowerCase()}
+							>
+								<div class="va-post-card__body">
+									<div class="va-post-card__meta">
+										<span>{entry.data.category}</span>
+										<span>{entry.data.year}</span>
+									</div>
+									<h3 class="va-post-card__title">
+										<a href={`/projects/${entry.data.slug}`}>
+											{entry.data.title}
+										</a>
+									</h3>
+									<p class="va-post-card__summary">{entry.data.summary}</p>
+									<div class="va-post-card__footer">
+										<div class="va-chip-row">
+											{entry.data.stack.slice(0, 4).map((tech) => (
+												<span class="chip">{tech}</span>
+											))}
+										</div>
+										<a href={`/projects/${entry.data.slug}`} class="va-read-link">
+											<span>View project</span>
+											<Icon name="arrow-right" size={15} />
+										</a>
+									</div>
+								</div>
+
+								<a href={`/projects/${entry.data.slug}`} class="va-post-card__thumb" tabindex="-1" aria-hidden="true">
+									<ThemePicture
+										lightSrc={entry.data.secondaryLight ?? entry.data.coverLight}
+										darkSrc={entry.data.secondaryDark ?? entry.data.coverDark}
+										alt={entry.data.secondaryAlt ?? entry.data.coverAlt}
+										class="va-post-card__img"
+									/>
+								</a>
+							</article>
+						))
+					}
+				</div>
+
+				<div class="va-empty surface-card" data-va-empty hidden>
+					<p>No projects match that filter yet.</p>
+					<button type="button" class="btn-secondary" data-va-clear>Reset filter</button>
+				</div>
+			</section>
+
+			<!-- Experience & Research -->
+			<section id="va-experience" class="va-section" aria-labelledby="va-exp-heading">
+				<h2 id="va-exp-heading" class="va-section-title">Experience & Research</h2>
+				<div class="va-exp-list">
+					{
+						profile.experience.map((job) => (
+							<article class="va-exp-item">
+								<div class="va-exp-item__header">
+									<div>
+										<h3>
+											{job.role}, {job.organization}
+										</h3>
+										<p class="va-exp-item__summary">{job.summary}</p>
+									</div>
+									<span class="va-period">{job.period}</span>
+								</div>
+								<ul class="va-bullets">
+									{job.points.map((point) => (
+										<li>{point}</li>
+									))}
+								</ul>
+								{job.publication && (
+									<a href={job.publication.url} target="_blank" rel="noreferrer" class="va-pub">
+										<Icon name="article" size={16} />
+										<span>
+											<strong>Published ({job.publication.venue}):</strong> {job.publication.title}
+										</span>
+									</a>
+								)}
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<footer class="va-footer">
+				<p>{profile.name}</p>
+				<div class="va-footer__links">
+					<a href={profile.links.email}>Email me</a>
+					<a href={profile.links.github} target="_blank" rel="noreferrer">GitHub</a>
+					<a href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+					<a href={profile.links.cv}>Read CV</a>
+				</div>
+			</footer>
+		</main>
+	</div>
+
+	<!-- Right Sticky Context Rail -->
+	<aside class="va-rail" aria-label="Topics and quick facts">
+		<div class="va-rail__block">
+			<h2 class="va-rail__heading">Live Projects</h2>
+			<ul class="va-rail__list">
+				{
+					projects.map((entry) => (
+						<li>
+							<a href={entry.data.url} target="_blank" rel="noreferrer" class="va-rail__ext">
+								<span>{entry.data.urlLabel}</span>
+								<Icon name="arrow-up-right" size={14} />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class="va-rail__block">
+			<h2 class="va-rail__heading">Topics</h2>
+			<div class="va-tag-cloud">
+				{
+					allTags.map((tag) => (
+						<button type="button" class="va-tag-btn" data-va-tag={tag}>
+							#{tag}
+						</button>
+					))
+				}
+			</div>
+		</div>
+
+		<div class="va-rail__block">
+			<h2 class="va-rail__heading">Education</h2>
+			<ul class="va-rail__edu">
+				{
+					profile.education.map((edu) => (
+						<li>
+							<strong>{edu.degree}</strong>
+							<span>{edu.field}</span>
+							<span class="va-rail__muted">{edu.period}</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</aside>
+</div>
+
+<style>
+	.va-shell {
+		display: grid;
+		grid-template-columns: 228px minmax(0, 1fr) 256px;
+		min-block-size: 100dvh;
+		max-inline-size: 1400px;
+		margin-inline: auto;
+	}
+
+	/* Sidebar */
+	.va-sidebar {
+		position: sticky;
+		inset-block-start: 0;
+		block-size: 100dvh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 1.5rem 1.15rem;
+		border-inline-end: 1px solid var(--border);
+		background: var(--bg);
+	}
+
+	.va-sidebar__top {
+		display: flex;
+		flex-direction: column;
+		gap: 1.75rem;
+	}
+
+	.va-identity {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding-inline: 0.35rem;
+	}
+
+	.va-avatar-img {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		border-radius: var(--radius-control);
+		object-fit: cover;
+		object-position: 56% 18%;
+		border: 1px solid var(--border);
+		flex-shrink: 0;
+	}
+
+	.va-identity__name {
+		margin: 0;
+		font-weight: 640;
+		font-size: 0.95rem;
+		line-height: 1.25;
+	}
+
+	.va-identity__role {
+		margin: 0.1rem 0 0;
+		font-size: 0.8rem;
+		color: var(--ink-muted);
+	}
+
+	.va-nav {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.va-nav__link {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.55rem 0.75rem;
+		border-radius: var(--radius-control);
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--ink-secondary);
+		transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+	}
+
+	.va-nav__link:hover {
+		background: var(--surface-subtle);
+		color: var(--ink);
+	}
+
+	.va-nav__link--active {
+		background: var(--surface);
+		color: var(--ink);
+		border: 1px solid var(--border);
+	}
+
+	.va-sidebar__bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding-block-start: 1rem;
+		border-block-start: 1px solid var(--border);
+	}
+
+	.va-socials {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+
+	.va-icon-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 2.1rem;
+		block-size: 2.1rem;
+		border-radius: var(--radius-control);
+		color: var(--ink-secondary);
+		transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+	}
+
+	.va-icon-link:hover {
+		background: var(--surface-subtle);
+		color: var(--ink);
+	}
+
+	/* Center Column */
+	.va-center {
+		min-inline-size: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.va-sidebar__mobile-toggle {
+		display: none;
+	}
+
+	.va-projects-controls {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+
+	.va-search input {
+		inline-size: min(230px, 56vw);
+		padding: 0.4rem 0.8rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--border-strong);
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 0.84rem;
+	}
+
+	.va-search input::placeholder {
+		color: var(--ink-muted);
+	}
+
+	.va-main {
+		padding: 2rem 2rem 3.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 3rem;
+	}
+
+	/* Bento Grid inside the Journal Home */
+	.va-bento {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 0.9rem;
+	}
+
+	.va-tile--intro {
+		grid-column: span 8;
+		padding: 1.65rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 1.15rem;
+	}
+
+	.va-tile--photo-1 {
+		grid-column: span 4;
+	}
+
+	.va-tile--featured {
+		grid-column: span 7;
+		overflow: clip;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.va-tile--photo-2 {
+		grid-column: span 5;
+	}
+
+	.va-tile--role {
+		grid-column: span 5;
+		padding: 1.35rem;
+		border-radius: var(--radius-card);
+		background: var(--surface-subtle);
+		border: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 0.85rem;
+	}
+
+	.va-tile--sl {
+		grid-column: span 7;
+		overflow: clip;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.va-title {
+		margin: 0;
+		font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+		font-weight: 660;
+		letter-spacing: -0.04em;
+		line-height: 1.08;
+	}
+
+	.va-lead {
+		margin: 0;
+		color: var(--ink-secondary);
+		font-size: 1rem;
+		max-inline-size: 46ch;
+	}
+
+	.va-intro-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+
+	.va-tile__media {
+		aspect-ratio: 16 / 10;
+		background: var(--surface-subtle);
+		overflow: clip;
+	}
+
+	.va-tile__media--dark-canvas {
+		background: #141819;
+	}
+
+	.va-media-img {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	.va-sl-screens {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.65rem;
+		padding: 0.85rem 0.85rem 0;
+		background: #18212b;
+		aspect-ratio: 16 / 10;
+		overflow: clip;
+	}
+
+	.va-sl-screens img {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		object-position: top;
+		border-radius: 10px 10px 0 0;
+	}
+
+	.va-tile__caption {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 1rem 1.15rem;
+	}
+
+	.va-tile__heading {
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 620;
+		letter-spacing: -0.02em;
+	}
+
+	.va-tile__sub {
+		margin: 0.25rem 0 0;
+		font-size: 0.88rem;
+		color: var(--ink-secondary);
+		line-height: 1.45;
+	}
+
+	.va-tile__kicker {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		color: var(--accent);
+		font-weight: 560;
+	}
+
+	.va-tile__body {
+		margin: 0;
+		font-size: 0.88rem;
+		color: var(--ink-secondary);
+		line-height: 1.55;
+	}
+
+	.va-arrow {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 2rem;
+		block-size: 2rem;
+		border-radius: var(--radius-pill);
+		background: var(--surface-subtle);
+		color: var(--ink);
+		flex-shrink: 0;
+	}
+
+	.va-chip-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	/* Section & Feed */
+	.va-section {
+		display: flex;
+		flex-direction: column;
+		gap: 1.15rem;
+	}
+
+	.va-section-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.va-section-title {
+		margin: 0;
+		font-size: 1.35rem;
+		font-weight: 640;
+		letter-spacing: -0.03em;
+	}
+
+	.va-active-filter {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-size: 0.84rem;
+		color: var(--ink-secondary);
+	}
+
+	.va-clear-btn {
+		padding: 0.2rem 0.55rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--border-strong);
+		background: var(--surface);
+		font-size: 0.78rem;
+		cursor: pointer;
+	}
+
+	.va-feed {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.va-post-card {
+		container: post-card / inline-size;
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.85fr);
+		overflow: clip;
+	}
+
+	.va-post-card__body {
+		padding: 1.35rem 1.45rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+
+	.va-post-card__meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--ink-muted);
+	}
+
+	.va-post-card__title {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 630;
+		letter-spacing: -0.025em;
+	}
+
+	.va-post-card__title a:hover {
+		color: var(--accent);
+	}
+
+	.va-post-card__summary {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--ink-secondary);
+		line-height: 1.55;
+	}
+
+	.va-post-card__footer {
+		margin-block-start: auto;
+		padding-block-start: 0.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.va-read-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.86rem;
+		font-weight: 580;
+		color: var(--accent);
+		white-space: nowrap;
+	}
+
+	.va-post-card__thumb {
+		background: var(--surface-subtle);
+		border-inline-start: 1px solid var(--border);
+		overflow: clip;
+	}
+
+	.va-post-card__img {
+		inline-size: 100%;
+		block-size: 100%;
+		min-block-size: 200px;
+		object-fit: cover;
+	}
+
+	.va-empty {
+		padding: 1.75rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.va-empty p {
+		margin: 0;
+		color: var(--ink-secondary);
+	}
+
+	/* Experience */
+	.va-exp-list {
+		display: flex;
+		flex-direction: column;
+		gap: 1.6rem;
+	}
+
+	.va-exp-item {
+		padding-block-start: 1.35rem;
+		border-block-start: 1px solid var(--border);
+	}
+
+	.va-exp-item__header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+	}
+
+	.va-exp-item h3 {
+		margin: 0;
+		font-size: 1.08rem;
+		font-weight: 620;
+	}
+
+	.va-exp-item__summary {
+		margin: 0.3rem 0 0;
+		font-size: 0.92rem;
+		color: var(--ink-secondary);
+		max-inline-size: 58ch;
+	}
+
+	.va-period {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--ink-muted);
+		white-space: nowrap;
+	}
+
+	.va-bullets {
+		margin: 0.85rem 0 0;
+		padding-inline-start: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.42rem;
+		color: var(--ink-secondary);
+		font-size: 0.92rem;
+	}
+
+	.va-pub {
+		margin: 0.9rem 0 0;
+		padding: 0.75rem 0.95rem;
+		border-radius: var(--radius-control);
+		background: var(--surface-subtle);
+		border: 1px solid var(--border);
+		display: flex;
+		align-items: flex-start;
+		gap: 0.55rem;
+		font-size: 0.86rem;
+		color: var(--ink-secondary);
+	}
+
+	.va-pub :global(svg) {
+		color: var(--accent);
+		flex-shrink: 0;
+		margin-block-start: 0.15rem;
+	}
+
+	/* Footer */
+	.va-footer {
+		padding-block-start: 1.5rem;
+		border-block-start: 1px solid var(--border);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		font-size: 0.86rem;
+		color: var(--ink-muted);
+	}
+
+	.va-footer p {
+		margin: 0;
+	}
+
+	.va-footer__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.va-footer__links a:hover {
+		color: var(--ink);
+	}
+
+	/* Right Rail */
+	.va-rail {
+		position: sticky;
+		inset-block-start: 0;
+		block-size: 100dvh;
+		padding: 1.5rem 1.25rem;
+		border-inline-start: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 1.85rem;
+		overflow-y: auto;
+	}
+
+	.va-rail__heading {
+		margin: 0 0 0.7rem;
+		font-size: 0.82rem;
+		font-weight: 620;
+		color: var(--ink);
+	}
+
+	.va-rail__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.va-rail__ext {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.45rem;
+		padding: 0.45rem 0.65rem;
+		border-radius: var(--radius-control);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		font-size: 0.76rem;
+		font-family: var(--font-mono);
+		color: var(--ink-secondary);
+		transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+	}
+
+	.va-rail__ext span {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.va-rail__ext :global(svg) {
+		flex-shrink: 0;
+	}
+
+	.va-rail__ext:hover {
+		border-color: var(--accent);
+		color: var(--ink);
+	}
+
+	.va-tag-cloud {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.va-tag-btn {
+		padding: 0.25rem 0.6rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--ink-secondary);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		cursor: pointer;
+		transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+	}
+
+	.va-tag-btn:hover,
+	.va-tag-btn[aria-pressed='true'] {
+		background: var(--accent-soft);
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.va-rail__edu {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+		font-size: 0.82rem;
+	}
+
+	.va-rail__edu li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.12rem;
+	}
+
+	.va-rail__muted {
+		color: var(--ink-muted);
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+	}
+
+	/* Explicit Responsive Collapse */
+	@media (max-width: 1180px) {
+		.va-shell {
+			grid-template-columns: 210px minmax(0, 1fr);
+		}
+
+		.va-rail {
+			display: none;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.va-shell {
+			grid-template-columns: 1fr;
+		}
+
+		.va-sidebar {
+			position: static;
+			block-size: auto;
+			flex-direction: row;
+			align-items: center;
+			padding: 0.85rem 1rem;
+			border-inline-end: 0;
+			border-block-end: 1px solid var(--border);
+		}
+
+		.va-sidebar__top {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			inline-size: 100%;
+			gap: 0.75rem;
+		}
+
+		.va-nav {
+			flex-direction: row;
+			overflow-x: auto;
+		}
+
+		.va-sidebar__bottom {
+			display: none;
+		}
+
+		.va-sidebar__mobile-toggle {
+			display: inline-flex;
+		}
+
+		.va-main {
+			padding: 1.25rem 1rem 3rem;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.va-bento {
+			grid-template-columns: 1fr;
+		}
+
+		.va-tile--intro,
+		.va-tile--photo-1,
+		.va-tile--featured,
+		.va-tile--photo-2,
+		.va-tile--role,
+		.va-tile--sl {
+			grid-column: span 1;
+		}
+
+		.va-post-card {
+			grid-template-columns: 1fr;
+		}
+
+		.va-post-card__thumb {
+			border-inline-start: 0;
+			border-block-start: 1px solid var(--border);
+			order: -1;
+		}
+	}
+</style>
+
+<script>
+	const searchInput = document.querySelector<HTMLInputElement>('[data-va-search]');
+	const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-va-tag]'));
+	const items = Array.from(document.querySelectorAll<HTMLElement>('[data-va-item]'));
+	const emptyEl = document.querySelector<HTMLElement>('[data-va-empty]');
+	const statusEl = document.querySelector<HTMLElement>('[data-va-filter-status]');
+	const statusLabel = document.querySelector<HTMLElement>('[data-va-filter-label]');
+	const clearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-va-clear]'));
+
+	let activeTag = '';
+
+	function applyFilter() {
+		const query = (searchInput?.value ?? '').trim().toLowerCase();
+		let visibleCount = 0;
+
+		items.forEach((item) => {
+			const tags = (item.dataset.tags ?? '').split(',');
+			const haystack = item.dataset.search ?? '';
+			const matchesTag = !activeTag || tags.includes(activeTag);
+			const matchesQuery = !query || haystack.includes(query);
+			const show = matchesTag && matchesQuery;
+			item.hidden = !show;
+			if (show) visibleCount += 1;
+		});
+
+		if (emptyEl) {
+			emptyEl.hidden = visibleCount > 0;
+		}
+
+		if (statusEl && statusLabel) {
+			const hasFilter = Boolean(activeTag || query);
+			statusEl.hidden = !hasFilter;
+			statusLabel.textContent = activeTag ? `#${activeTag}` : `"${query}"`;
+		}
+	}
+
+	tagButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const tag = btn.dataset.vaTag ?? '';
+			activeTag = activeTag === tag ? '' : tag;
+			tagButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vaTag === activeTag)));
+			applyFilter();
+		});
+	});
+
+	searchInput?.addEventListener('input', applyFilter);
+
+	clearButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			activeTag = '';
+			if (searchInput) searchInput.value = '';
+			tagButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+			applyFilter();
+		});
+	});
+</script>

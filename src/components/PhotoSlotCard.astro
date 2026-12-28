@@ -1,0 +1,142 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	src?: string;
+	alt?: string;
+	label: string;
+	hint: string;
+	ratio?: string;
+	position?: string;
+	priority?: boolean;
+	compact?: boolean;
+	class?: string;
+}
+
+const {
+	src,
+	alt = label,
+	label,
+	hint,
+	ratio = '4 / 3',
+	position = '50% 50%',
+	priority = false,
+	compact = false,
+	class: className = '',
+} = Astro.props;
+---
+
+{
+	src ? (
+		<div class:list={['photo-card', { 'photo-card--compact': compact }, className]} style={`--slot-ratio: ${ratio};`}>
+			<img
+				src={src}
+				alt={alt}
+				class="photo-card__img"
+				style={`object-position: ${position};`}
+				loading={priority ? undefined : 'lazy'}
+				decoding="async"
+				fetchpriority={priority ? 'high' : undefined}
+			/>
+		</div>
+	) : (
+		<div class:list={['photo-slot', { 'photo-slot--compact': compact }, className]} style={`--slot-ratio: ${ratio};`}>
+			<div class="photo-slot__inner">
+				<span class="photo-slot__icon">
+					<Icon name="camera" size={compact ? 18 : 22} />
+				</span>
+				<span class="photo-slot__label">{label}</span>
+				{!compact && <span class="photo-slot__hint">{hint}</span>}
+			</div>
+		</div>
+	)
+}
+
+<style>
+	.photo-card {
+		position: relative;
+		inline-size: 100%;
+		block-size: 100%;
+		min-block-size: 148px;
+		aspect-ratio: var(--slot-ratio, auto);
+		border-radius: var(--radius-card);
+		border: 1px solid var(--border);
+		background: var(--surface-subtle);
+		overflow: clip;
+		box-shadow: var(--shadow-card);
+	}
+
+	.photo-card--compact {
+		min-block-size: 92px;
+	}
+
+	.photo-card__img {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.photo-slot {
+		position: relative;
+		display: grid;
+		place-items: center;
+		inline-size: 100%;
+		block-size: 100%;
+		min-block-size: 148px;
+		aspect-ratio: var(--slot-ratio, auto);
+		border-radius: var(--radius-card);
+		border: 1.5px dashed var(--border-strong);
+		background:
+			radial-gradient(circle at 20% 20%, var(--accent-soft), transparent 62%),
+			var(--surface-subtle);
+		color: var(--ink-secondary);
+		padding: 1.15rem;
+		text-align: center;
+	}
+
+	.photo-slot--compact {
+		min-block-size: 92px;
+		padding: 0.75rem;
+	}
+
+	.photo-slot__inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.4rem;
+		max-inline-size: 24ch;
+	}
+
+	.photo-slot__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 2.2rem;
+		block-size: 2.2rem;
+		border-radius: var(--radius-pill);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		color: var(--accent);
+	}
+
+	.photo-slot--compact .photo-slot__icon {
+		inline-size: 1.9rem;
+		block-size: 1.9rem;
+	}
+
+	.photo-slot__label {
+		font-size: 0.86rem;
+		font-weight: 560;
+		color: var(--ink);
+		line-height: 1.25;
+	}
+
+	.photo-slot__hint {
+		font-size: 0.74rem;
+		font-family: var(--font-mono);
+		color: var(--ink-muted);
+		line-height: 1.4;
+		word-break: break-word;
+	}
+</style>

@@ -1,0 +1,125 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<button
+	type="button"
+	class:list={['theme-toggle', { 'theme-toggle--compact': compact }]}
+	data-theme-toggle
+	title="Toggle color theme"
+>
+	<span class="theme-toggle__state" data-theme-inline="light">
+		<Icon name="moon" size={16} />
+		{!compact && <span>Dark</span>}
+		<span class="sr-only">Switch to dark theme</span>
+	</span>
+	<span class="theme-toggle__state" data-theme-inline="dark">
+		<Icon name="sun" size={16} />
+		{!compact && <span>Light</span>}
+		<span class="sr-only">Switch to light theme</span>
+	</span>
+</button>
+
+<style>
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0.45rem 0.72rem;
+		border-radius: var(--radius-control);
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--ink-secondary);
+		font-size: 0.84rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition:
+			background-color 160ms var(--ease-out),
+			border-color 160ms var(--ease-out),
+			color 160ms var(--ease-out);
+	}
+
+	.theme-toggle--compact {
+		padding: 0.48rem;
+		border-radius: var(--radius-control);
+	}
+
+	.theme-toggle:hover {
+		background: var(--surface-subtle);
+		border-color: var(--border-strong);
+		color: var(--ink);
+	}
+
+	.theme-toggle__state {
+		align-items: center;
+		gap: 0.4rem;
+	}
+</style>
+
+<script>
+	const STORAGE_KEY = 'color-scheme';
+	const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+	function getMeta(): HTMLMetaElement | null {
+		return document.querySelector('meta[name="color-scheme"]');
+	}
+
+	function getSystemScheme(): 'dark' | 'light' {
+		return mediaQuery.matches ? 'dark' : 'light';
+	}
+
+	function getStoredScheme(): 'dark' | 'light' | null {
+		try {
+			const stored = localStorage.getItem(STORAGE_KEY);
+			return stored === 'dark' || stored === 'light' ? stored : null;
+		} catch {
+			return null;
+		}
+	}
+
+	function applyScheme(value: 'dark' | 'light' | null) {
+		const meta = getMeta();
+		if (meta) {
+			meta.content = value ?? 'light dark';
+		}
+	}
+
+	function toggleScheme() {
+		const system = getSystemScheme();
+		const currentRendered = getStoredScheme() ?? system;
+		const target = currentRendered === 'dark' ? 'light' : 'dark';
+
+		if (target === system) {
+			try {
+				localStorage.removeItem(STORAGE_KEY);
+			} catch {
+				// Ignore storage write errors in restricted browsing contexts.
+			}
+			applyScheme(null);
+		} else {
+			try {
+				localStorage.setItem(STORAGE_KEY, target);
+			} catch {
+				// Apply even if persistence is blocked.
+			}
+			applyScheme(target);
+		}
+	}
+
+	document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+		btn.addEventListener('click', toggleScheme);
+	});
+
+	window.addEventListener('storage', (event) => {
+		if (event.key === STORAGE_KEY) {
+			applyScheme(getStoredScheme());
+		}
+	});
+</script>
