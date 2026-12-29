@@ -248,6 +248,10 @@ textarea {
 	border: 0;
 }
 
+[hidden] {
+	display: none !important;
+}
+
 /* Shared button primitives (WCAG AA contrast, single-line guarantee) */
 .btn-primary,
 .btn-secondary {

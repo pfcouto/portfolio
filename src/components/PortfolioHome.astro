@@ -21,20 +21,29 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 ---
 
 <div class="va-shell">
-	<!-- Left fixed sidebar (collapses to top bar on narrow viewports) -->
+	<!-- Left fixed sidebar (collapses to clean sticky mobile header on narrow viewports) -->
 	<aside class="va-sidebar" aria-label="Site navigation">
 		<div class="va-sidebar__top">
-			<div class="va-identity">
-				<img
-					src={profile.photoSlots[0].src}
-					alt={profile.photoSlots[0].alt}
-					class="va-avatar-img"
-					width="40"
-					height="40"
-				/>
-				<div>
-					<p class="va-identity__name">{profile.shortName}</p>
-					<p class="va-identity__role">{profile.role}</p>
+			<div class="va-sidebar__head">
+				<div class="va-identity">
+					<img
+						src={profile.photoSlots[0].src}
+						alt={profile.photoSlots[0].alt}
+						class="va-avatar-img"
+						width="40"
+						height="40"
+					/>
+					<div>
+						<p class="va-identity__name">{profile.shortName}</p>
+						<p class="va-identity__role">{profile.role}</p>
+					</div>
+				</div>
+
+				<div class="va-sidebar__mobile-actions">
+					<a href={profile.links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" class="va-icon-link">
+						<Icon name="linkedin-logo" size={18} />
+					</a>
+					<ThemeToggle compact />
 				</div>
 			</div>
 
@@ -56,10 +65,6 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 					<span>Read CV</span>
 				</a>
 			</nav>
-
-			<div class="va-sidebar__mobile-toggle">
-				<ThemeToggle compact />
-			</div>
 		</div>
 
 		<div class="va-sidebar__bottom">
@@ -125,6 +130,7 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 										lightSrc={treinamos.data.coverLight}
 										darkSrc={treinamos.data.coverDark}
 										alt={treinamos.data.coverAlt}
+										fit="contain"
 										priority
 										class="va-media-img"
 									/>
@@ -156,11 +162,13 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 
 					<!-- Cell 5: Current Role Highlight (Tinted surface for visual diversity) -->
 					<div class="va-tile va-tile--role">
-						<p class="va-tile__kicker">Current role</p>
-						<h2 class="va-tile__heading">AI Engineer at Syone</h2>
-						<p class="va-tile__body">
-							Running containerized vLLM on on-prem RHEL servers, RAG pipelines with LangGraph and PydanticAI, plus BERT and Whisper models.
-						</p>
+						<div>
+							<p class="va-tile__kicker">Current role</p>
+							<h2 class="va-tile__heading">AI Engineer at Syone</h2>
+							<p class="va-tile__body">
+								Running containerized vLLM on on-prem RHEL servers, RAG pipelines with LangGraph and PydanticAI, plus BERT and Whisper models.
+							</p>
+						</div>
 						<div class="va-chip-row">
 							<span class="chip">vLLM</span>
 							<span class="chip">LangGraph</span>
@@ -225,6 +233,16 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 							/>
 						</label>
 					</div>
+				</div>
+
+				<div class="va-mobile-topics" aria-label="Filter by topic">
+					{
+						allTags.map((tag) => (
+							<button type="button" class="va-tag-btn" data-va-tag={tag}>
+								#{tag}
+							</button>
+						))
+					}
 				</div>
 
 				<div class="va-feed" data-va-feed>
@@ -309,6 +327,23 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 									</a>
 								)}
 							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- Education (visible on tablet/mobile when right rail is hidden) -->
+			<section class="va-section va-mobile-edu" aria-labelledby="va-edu-heading">
+				<h2 id="va-edu-heading" class="va-section-title">Education</h2>
+				<div class="va-edu-cards">
+					{
+						profile.education.map((edu) => (
+							<div class="va-edu-card surface-card">
+								<span class="va-period">{edu.period}</span>
+								<h3>{edu.degree}</h3>
+								<p>{edu.field}</p>
+								<span class="va-edu-inst">{edu.institution}</span>
+							</div>
 						))
 					}
 				</div>
@@ -402,11 +437,26 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 		gap: 1.75rem;
 	}
 
+	.va-sidebar__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.va-sidebar__mobile-actions {
+		display: none;
+		align-items: center;
+		gap: 0.35rem;
+		flex-shrink: 0;
+	}
+
 	.va-identity {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
 		padding-inline: 0.35rem;
+		min-inline-size: 0;
 	}
 
 	.va-avatar-img {
@@ -499,7 +549,8 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 		flex-direction: column;
 	}
 
-	.va-sidebar__mobile-toggle {
+	.va-mobile-topics,
+	.va-mobile-edu {
 		display: none;
 	}
 
@@ -511,8 +562,8 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 	}
 
 	.va-search input {
-		inline-size: min(230px, 56vw);
-		padding: 0.4rem 0.8rem;
+		inline-size: min(230px, 100%);
+		padding: 0.42rem 0.85rem;
 		border-radius: var(--radius-pill);
 		border: 1px solid var(--border-strong);
 		background: var(--surface);
@@ -603,13 +654,14 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 	}
 
 	.va-tile__media {
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 16 / 9;
 		background: var(--surface-subtle);
 		overflow: clip;
 	}
 
 	.va-tile__media--dark-canvas {
 		background: #141819;
+		padding: 0.35rem;
 	}
 
 	.va-media-img {
@@ -659,7 +711,7 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 	}
 
 	.va-tile__kicker {
-		margin: 0;
+		margin: 0 0 0.35rem;
 		font-family: var(--font-mono);
 		font-size: 0.74rem;
 		color: var(--accent);
@@ -667,7 +719,7 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 	}
 
 	.va-tile__body {
-		margin: 0;
+		margin: 0.45rem 0 0;
 		font-size: 0.88rem;
 		color: var(--ink-secondary);
 		line-height: 1.55;
@@ -692,6 +744,11 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 	}
 
 	/* Section & Feed */
+	.va-bento-section,
+	.va-section {
+		scroll-margin-top: 24px;
+	}
+
 	.va-section {
 		display: flex;
 		flex-direction: column;
@@ -1027,6 +1084,36 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 		font-size: 0.74rem;
 	}
 
+	.va-edu-cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.85rem;
+	}
+
+	.va-edu-card {
+		padding: 1.1rem 1.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.va-edu-card h3 {
+		margin: 0.15rem 0 0;
+		font-size: 0.98rem;
+		font-weight: 620;
+	}
+
+	.va-edu-card p {
+		margin: 0;
+		font-size: 0.86rem;
+		color: var(--ink-secondary);
+	}
+
+	.va-edu-inst {
+		font-size: 0.78rem;
+		color: var(--ink-muted);
+	}
+
 	/* Explicit Responsive Collapse */
 	@media (max-width: 1180px) {
 		.va-shell {
@@ -1036,71 +1123,207 @@ const sundayLeague = projects.find((p) => p.data.slug === 'sunday-league') ?? pr
 		.va-rail {
 			display: none;
 		}
+
+		.va-mobile-topics {
+			display: flex;
+			flex-wrap: nowrap;
+			gap: 0.42rem;
+			overflow-x: auto;
+			padding-block-end: 0.2rem;
+			-webkit-overflow-scrolling: touch;
+			scrollbar-width: none;
+		}
+
+		.va-mobile-topics::-webkit-scrollbar {
+			display: none;
+		}
+
+		.va-mobile-topics .va-tag-btn {
+			flex-shrink: 0;
+		}
+
+		.va-mobile-edu {
+			display: flex;
+		}
 	}
 
 	@media (max-width: 860px) {
 		.va-shell {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.va-sidebar {
-			position: static;
+			position: sticky;
+			inset-block-start: 0;
+			z-index: 30;
 			block-size: auto;
-			flex-direction: row;
-			align-items: center;
-			padding: 0.85rem 1rem;
+			padding: 0.7rem 1rem 0.65rem;
 			border-inline-end: 0;
 			border-block-end: 1px solid var(--border);
+			background: color-mix(in srgb, var(--bg) 92%, transparent);
+			backdrop-filter: blur(12px);
 		}
 
 		.va-sidebar__top {
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
-			inline-size: 100%;
-			gap: 0.75rem;
+			gap: 0.65rem;
+		}
+
+		.va-sidebar__mobile-actions {
+			display: inline-flex;
+		}
+
+		.va-identity {
+			padding-inline: 0;
 		}
 
 		.va-nav {
 			flex-direction: row;
+			gap: 0.35rem;
 			overflow-x: auto;
+			scrollbar-width: none;
+			-webkit-overflow-scrolling: touch;
+		}
+
+		.va-nav::-webkit-scrollbar {
+			display: none;
+		}
+
+		.va-nav__link {
+			padding: 0.42rem 0.7rem;
+			font-size: 0.84rem;
+			white-space: nowrap;
+			flex-shrink: 0;
 		}
 
 		.va-sidebar__bottom {
 			display: none;
 		}
 
-		.va-sidebar__mobile-toggle {
-			display: inline-flex;
-		}
-
 		.va-main {
 			padding: 1.25rem 1rem 3rem;
+			gap: 2.4rem;
+		}
+
+		.va-bento-section,
+		.va-section {
+			scroll-margin-top: 118px;
 		}
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 680px) {
 		.va-bento {
-			grid-template-columns: 1fr;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
 		}
 
-		.va-tile--intro,
-		.va-tile--photo-1,
-		.va-tile--featured,
-		.va-tile--photo-2,
-		.va-tile--role,
+		.va-tile--intro {
+			grid-column: span 2;
+			grid-row: 1;
+		}
+
+		.va-tile--photo-1 {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.va-tile--photo-2 {
+			grid-column: 2;
+			grid-row: 2;
+		}
+
+		.va-tile--featured {
+			grid-column: span 2;
+			grid-row: 3;
+		}
+
+		.va-tile--role {
+			grid-column: span 2;
+			grid-row: 4;
+		}
+
 		.va-tile--sl {
-			grid-column: span 1;
+			grid-column: span 2;
+			grid-row: 5;
+		}
+
+		.va-tile--photo-1 :global(.photo-card),
+		.va-tile--photo-2 :global(.photo-card) {
+			aspect-ratio: 4 / 5;
+			min-block-size: 0;
+		}
+
+		.va-tile--intro {
+			padding: 1.25rem;
+			gap: 0.9rem;
+		}
+
+		.va-title {
+			font-size: 1.85rem;
+		}
+
+		.va-lead {
+			font-size: 0.94rem;
+		}
+
+		.va-tile__caption {
+			padding: 0.9rem 1rem;
+		}
+
+		.va-sl-screens {
+			aspect-ratio: 16 / 11;
+			padding: 0.65rem 0.65rem 0;
+			gap: 0.5rem;
+		}
+
+		.va-section-head {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.65rem;
+		}
+
+		.va-projects-controls,
+		.va-search,
+		.va-search input {
+			inline-size: 100%;
 		}
 
 		.va-post-card {
 			grid-template-columns: 1fr;
 		}
 
+		.va-post-card__body {
+			padding: 1.15rem;
+		}
+
 		.va-post-card__thumb {
+			position: relative;
 			border-inline-start: 0;
-			border-block-start: 1px solid var(--border);
+			border-block-start: 0;
+			border-block-end: 1px solid var(--border);
 			order: -1;
+			aspect-ratio: 16 / 10;
+		}
+
+		.va-post-card__thumb :global(.theme-pic) {
+			position: absolute;
+			inset: 0;
+		}
+
+		.va-edu-cards {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 440px) {
+		.va-nav {
+			justify-content: space-between;
+			gap: 0.2rem;
+		}
+
+		.va-nav__link {
+			gap: 0.32rem;
+			padding: 0.4rem 0.52rem;
+			font-size: 0.8rem;
 		}
 	}
 </style>
